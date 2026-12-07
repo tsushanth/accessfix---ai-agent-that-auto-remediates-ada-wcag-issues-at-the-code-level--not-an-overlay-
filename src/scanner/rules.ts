@@ -105,6 +105,30 @@ const documentLang: Rule = {
   },
 };
 
+const documentTitle: Rule = {
+  id: "document-title",
+  wcagRef: "WCAG 2.2 SC 2.4.2 (Page Titled)",
+  description: "Documents must have a non-empty <title> in <head>.",
+  check: ($) => {
+    const violations: Violation[] = [];
+    const htmlNode = $("html").get(0);
+    // Only full documents: skip fragments, where the parser implies <html> (no source location).
+    if (!htmlNode || !htmlNode.sourceCodeLocation) return violations;
+    const title = $("head title").first();
+    if (title.length === 0 || title.text().trim() === "") {
+      violations.push({
+        ruleId: documentTitle.id,
+        wcagRef: documentTitle.wcagRef,
+        severity: "error",
+        message: title.length === 0 ? "Document is missing a <title> in <head>." : "Document <title> is empty.",
+        selector: "head > title",
+        snippet: title.length === 0 ? "<head>" : snippetOf($, title),
+      });
+    }
+    return violations;
+  },
+};
+
 const emptyAccessibleName: Rule = {
   id: "empty-accessible-name",
   wcagRef: "WCAG 2.2 SC 2.4.4 / 4.1.2 (Link Purpose / Name, Role, Value)",
@@ -227,6 +251,7 @@ export const rules: Rule[] = [
   missingAltText,
   unlabeledFormField,
   documentLang,
+  documentTitle,
   emptyAccessibleName,
   positiveTabindex,
   skippedHeadingLevel,

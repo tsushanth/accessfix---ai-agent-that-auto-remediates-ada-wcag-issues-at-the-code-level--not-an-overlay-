@@ -38,6 +38,26 @@ test("document-lang passes html with a lang attribute", () => {
   assert.ok(!ids.includes("document-lang"));
 });
 
+test("document-title flags a document with no title", () => {
+  const ids = violationIds(`<html lang="en"><head></head><body><h1>Home</h1></body></html>`);
+  assert.equal(ids.filter((id) => id === "document-title").length, 1);
+});
+
+test("document-title flags a document with an empty title", () => {
+  const ids = violationIds(`<html lang="en"><head><title>  </title></head><body></body></html>`);
+  assert.ok(ids.includes("document-title"));
+});
+
+test("document-title passes a document with a non-empty title", () => {
+  const ids = violationIds(`<html lang="en"><head><title>Home</title></head><body></body></html>`);
+  assert.ok(!ids.includes("document-title"));
+});
+
+test("document-title ignores an HTML fragment without <html>", () => {
+  const ids = violationIds(`<p>hi</p>`);
+  assert.ok(!ids.includes("document-title"));
+});
+
 test("empty-accessible-name flags a link with no text or aria-label", () => {
   const ids = violationIds(`<html lang="en"><body><a href="/x"></a></body></html>`);
   assert.ok(ids.includes("empty-accessible-name"));

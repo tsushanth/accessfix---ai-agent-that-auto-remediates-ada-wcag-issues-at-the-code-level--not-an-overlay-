@@ -5,6 +5,7 @@ import { scanFile, scanHtml } from "./scanner/scan.js";
 import { fixHtml } from "./fixer/agent.js";
 import { buildUnifiedDiff } from "./report/diff.js";
 import { buildMarkdownReport } from "./report/markdown.js";
+import { countBlocking, isSeverity, type Severity } from "./scanner/severity.js";
 import type { ScanResult } from "./types.js";
 
 function printScanResult(result: ScanResult): void {
@@ -63,18 +64,32 @@ async function runFix(filePath: string): Promise<void> {
   );
 }
 
-async function runCheck(filePath: string): Promise<void> {
+async function runCheck(filePath: string, failOn: Severity): Promise<void> {
   const result = await runScan(filePath);
+  const blocking = countBlocking(result.violations, failOn);
   if (result.violations.length > 0) {
+    console.log(`${blocking} blocking violation(s) at --fail-on=${failOn}.`);
+  }
+  if (blocking > 0) {
     process.exitCode = 1;
   }
 }
 
 async function main(): Promise<void> {
-  const [command, filePath] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const failOnArg = args.find((a) => a.startsWith("--fail-on="));
+  const [command, filePath] = args.filter((a) => a !== failOnArg);
+  const failOn = failOnArg ? failOnArg.slice("--fail-on=".length) : "warning";
 
   if (!command || !filePath) {
-    console.error("Usage: accessfix <scan|fix|check> <path-to-html-file>");
+    console.error(
+      "Usage: accessfix <scan|fix|check> <path-to-html-file> [--fail-on=error|warning]",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  if (!isSeverity(failOn)) {
+    console.error(`Invalid --fail-on value: ${failOn}. Use error or warning.`);
     process.exitCode = 1;
     return;
   }
@@ -88,7 +103,7 @@ async function main(): Promise<void> {
         await runFix(filePath);
         break;
       case "check":
-        await runCheck(filePath);
+        await runCheck(filePath, failOn);
         break;
       default:
         console.error(`Unknown command: ${command}. Use scan, fix, or check.`);

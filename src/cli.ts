@@ -1,13 +1,30 @@
 import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { scanFile, scanHtml } from "./scanner/scan.js";
 import { fixHtml } from "./fixer/agent.js";
 import { buildUnifiedDiff } from "./report/diff.js";
 import { buildMarkdownReport } from "./report/markdown.js";
 import type { ScanResult } from "./types.js";
 
-function printScanResult(result: ScanResult): void {
+export interface CliArgs {
+  command?: string;
+  filePath?: string;
+  json: boolean;
+}
+
+export function parseArgs(argv: string[]): CliArgs {
+  const json = argv.includes("--json");
+  const [command, filePath] = argv.filter((arg) => arg !== "--json");
+  return { command, filePath, json };
+}
+
+function printScanResult(result: ScanResult, json = false): void {
+  if (json) {
+    console.log(JSON.stringify({ file: result.file, violations: result.violations }, null, 2));
+    return;
+  }
   if (result.violations.length === 0) {
     console.log(`${result.file}: 0 violations`);
     return;
@@ -21,9 +38,9 @@ function printScanResult(result: ScanResult): void {
   }
 }
 
-async function runScan(filePath: string): Promise<ScanResult> {
+async function runScan(filePath: string, json = false): Promise<ScanResult> {
   const result = await scanFile(filePath);
-  printScanResult(result);
+  printScanResult(result, json);
   return result;
 }
 
@@ -63,18 +80,18 @@ async function runFix(filePath: string): Promise<void> {
   );
 }
 
-async function runCheck(filePath: string): Promise<void> {
-  const result = await runScan(filePath);
+async function runCheck(filePath: string, json = false): Promise<void> {
+  const result = await runScan(filePath, json);
   if (result.violations.length > 0) {
     process.exitCode = 1;
   }
 }
 
 async function main(): Promise<void> {
-  const [command, filePath] = process.argv.slice(2);
+  const { command, filePath, json } = parseArgs(process.argv.slice(2));
 
   if (!command || !filePath) {
-    console.error("Usage: accessfix <scan|fix|check> <path-to-html-file>");
+    console.error("Usage: accessfix <scan|fix|check> <path-to-html-file> [--json]");
     process.exitCode = 1;
     return;
   }
@@ -82,13 +99,13 @@ async function main(): Promise<void> {
   try {
     switch (command) {
       case "scan":
-        await runScan(filePath);
+        await runScan(filePath, json);
         break;
       case "fix":
         await runFix(filePath);
         break;
       case "check":
-        await runCheck(filePath);
+        await runCheck(filePath, json);
         break;
       default:
         console.error(`Unknown command: ${command}. Use scan, fix, or check.`);
@@ -100,4 +117,7 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+// Only run when executed directly, so tests can import parseArgs.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main();
+}

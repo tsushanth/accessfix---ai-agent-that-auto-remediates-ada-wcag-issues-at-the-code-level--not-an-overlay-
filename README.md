@@ -60,6 +60,11 @@ npm run fix -- fixtures/sample-site/index.html
 # 3. Re-scan the fixed file to confirm the fix holds — this is the CI gate.
 # Exits 0 with "0 violations" on success, exits 1 if any remain.
 npm run check -- output/index.fixed.html
+
+# Add --json to scan or check for machine-readable output (CI, PR bots,
+# dashboards). Prints { "file": ..., "violations": [...] }; check still
+# exits 1 when violations remain.
+npm run check -- output/index.fixed.html --json
 ```
 
 A second fixture, `fixtures/sample-site/about.html`, has a different mix of

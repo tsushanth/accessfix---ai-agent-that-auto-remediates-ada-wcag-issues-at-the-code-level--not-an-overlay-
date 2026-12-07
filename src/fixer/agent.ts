@@ -31,5 +31,35 @@ export async function fixHtml(html: string, violations: Violation[]): Promise<st
     throw new Error("Agent response contained no text content.");
   }
 
-  return stripCodeFences(textBlock.text);
+  if (response.stop_reason === "max_tokens") {
+    throw new Error(
+      "Agent response was truncated (hit the output token limit). The page is too large to fix in one pass; no files were written.",
+    );
+  }
+
+  const fixed = stripCodeFences(textBlock.text);
+  validateFixedHtml(html, fixed);
+  return fixed;
+}
+
+/**
+ * Sanity-check the agent's output so a truncated or empty response is never
+ * written as the "fixed" file. Throws with a descriptive message on failure.
+ */
+export function validateFixedHtml(original: string, fixed: string): void {
+  if (fixed.trim().length === 0) {
+    throw new Error("Agent returned empty HTML; no files were written.");
+  }
+  for (const tag of ["</html>", "</body>"]) {
+    if (original.toLowerCase().includes(tag) && !fixed.toLowerCase().includes(tag)) {
+      throw new Error(
+        `Agent output is missing the closing ${tag} tag that the original had — it looks truncated; no files were written.`,
+      );
+    }
+  }
+  if (fixed.length < original.length * 0.5) {
+    throw new Error(
+      `Agent output is less than 50% of the original length (${fixed.length} vs ${original.length} chars) — it looks truncated; no files were written.`,
+    );
+  }
 }

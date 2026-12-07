@@ -9,7 +9,7 @@
     "scan": "tsx src/cli.ts scan",
     "fix": "tsx src/cli.ts fix",
     "check": "tsx src/cli.ts check",
-    "test": "node --import tsx --test src/scanner/*.test.ts src/report/*.test.ts"
+    "test": "node --import tsx --test src/scanner/*.test.ts src/report/*.test.ts src/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",

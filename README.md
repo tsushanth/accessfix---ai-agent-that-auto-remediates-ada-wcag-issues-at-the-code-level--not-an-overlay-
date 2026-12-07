@@ -18,13 +18,14 @@ file + markdown report written to disk.
 
 ## What it checks
 
-A curated set of 7 high-signal WCAG 2.2 failure modes — not full axe-core
+A curated set of 8 high-signal WCAG 2.2 failure modes — not full axe-core
 coverage — chosen for being both common in real accessibility lawsuits and
 clearly fixable by rewriting markup:
 
 - Missing image `alt` text (SC 1.1.1)
 - Unlabeled form fields (SC 1.3.1 / 4.1.2)
 - Missing document `lang` (SC 3.1.1)
+- Missing or empty page `<title>` (SC 2.4.2)
 - Empty link/button accessible names (SC 2.4.4 / 4.1.2)
 - Positive `tabindex` (SC 2.4.3)
 - Skipped heading levels (SC 1.3.1)
@@ -81,7 +82,7 @@ src/
   cli.ts              # entrypoint: scan, fix, check subcommands
   types.ts            # Violation, Rule, ScanResult types
   scanner/
-    rules.ts           # the 7 rule definitions
+    rules.ts           # the 8 rule definitions
     scan.ts            # loads HTML, runs all rules
     contrast.ts         # WCAG relative luminance / contrast ratio math
   fixer/

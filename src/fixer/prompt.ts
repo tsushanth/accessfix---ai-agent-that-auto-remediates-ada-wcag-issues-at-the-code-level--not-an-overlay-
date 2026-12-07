@@ -18,6 +18,7 @@ Below is one HTML document and a list of WCAG violations detected in it. Rewrite
 - For missing alt text: add a concise, descriptive alt attribute based on context (filename, surrounding text, figure caption). Use alt="" only for genuinely decorative images.
 - For unlabeled form fields: add a <label for="..."> associated by id, or an aria-label if a visible label would be redundant.
 - For missing document lang: add lang="en" (or the appropriate BCP 47 code inferable from content) to <html>.
+- For a missing or empty page title: add a concise, descriptive <title> inside <head> based on the page's main heading.
 - For empty accessible names on links/buttons: add visible text or an aria-label describing the control's purpose based on context (e.g. href target, icon class, surrounding content).
 - For positive tabindex: change it to tabindex="0" (or remove the attribute if the element is natively focusable).
 - For skipped heading levels: adjust the heading tag to the correct sequential level without changing its visible text or styling.

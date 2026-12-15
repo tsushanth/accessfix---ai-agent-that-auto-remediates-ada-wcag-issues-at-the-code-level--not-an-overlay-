@@ -5,7 +5,7 @@ function violationSection(title: string, result: ScanResult): string {
     return `### ${title}\n\nNo violations found.\n`;
   }
   const rows = result.violations
-    .map((v, i) => `${i + 1}. **${v.ruleId}** — ${v.wcagRef}\n   - ${v.message}\n   - Selector: \`${v.selector}\``)
+    .map((v, i) => `${i + 1}. **${v.ruleId}** — ${v.wcagRef}\n   - ${v.message}\n   - Selector: \`${v.selector}\`${v.line !== undefined ? `\n   - Line: ${v.line}` : ""}`)
     .join("\n");
   return `### ${title}\n\n${result.violations.length} violation(s) found:\n\n${rows}\n`;
 }

@@ -17,6 +17,12 @@ function selectorOf(el: Cheerio<AnyNode>): string {
   return `${node.name}${id}${cls}`;
 }
 
+/** Source line of the element, when parse5 recorded one (implied elements have none). */
+function lineOf(el: Cheerio<AnyNode>): { line?: number } {
+  const line = el.get(0)?.sourceCodeLocation?.startLine;
+  return line === undefined ? {} : { line };
+}
+
 function parseInlineStyle(style: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const decl of style.split(";")) {
@@ -43,6 +49,7 @@ const missingAltText: Rule = {
           message: `<img src="${el.attr("src") ?? ""}"> is missing an alt attribute.`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
     });
@@ -74,6 +81,7 @@ const unlabeledFormField: Rule = {
           message: `<${node.type === "tag" ? node.name : "field"}> has no accessible label (no <label for>, wrapping <label>, aria-label, or aria-labelledby).`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
     });
@@ -99,6 +107,7 @@ const documentLang: Rule = {
         message: "<html> is missing a lang attribute.",
         selector: "html",
         snippet: "<html>",
+        ...lineOf(el),
       });
     }
     return violations;
@@ -123,6 +132,7 @@ const documentTitle: Rule = {
         message: title.length === 0 ? "<head> is missing a <title> element." : "<title> is empty.",
         selector: title.length === 0 ? "head" : "title",
         snippet: title.length === 0 ? "<head>" : snippetOf($, title),
+        ...lineOf(title.length === 0 ? $("head").first() : title),
       });
     }
     return violations;
@@ -151,6 +161,7 @@ const emptyAccessibleName: Rule = {
           message: `<${tag}> has no accessible name (empty text content, no aria-label/aria-labelledby).`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
     });
@@ -177,6 +188,7 @@ const positiveTabindex: Rule = {
           message: `<${tag} tabindex="${raw}"> uses a positive tabindex, which breaks natural document focus order.`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
     });
@@ -203,6 +215,7 @@ const skippedHeadingLevel: Rule = {
           message: `<${node.name}> skips from heading level ${previousLevel} to ${level}.`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
       previousLevel = level;
@@ -240,6 +253,7 @@ const lowContrastText: Rule = {
           message: `<${tag}> text/background contrast ratio is ${ratio.toFixed(2)}:1, below the required ${isLargeText ? "3:1" : "4.5:1"}.`,
           selector: selectorOf(el),
           snippet: snippetOf($, el),
+          ...lineOf(el),
         });
       }
     });

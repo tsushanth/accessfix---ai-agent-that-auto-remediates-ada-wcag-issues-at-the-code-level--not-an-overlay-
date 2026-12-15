@@ -17,7 +17,7 @@ function printScanResult(result: ScanResult): void {
   for (const [i, v] of result.violations.entries()) {
     console.log(`${i + 1}. [${v.severity}] ${v.ruleId} — ${v.wcagRef}`);
     console.log(`   ${v.message}`);
-    console.log(`   at ${v.selector}`);
+    console.log(`   at ${v.selector}${v.line !== undefined ? ` (line ${v.line})` : ""}`);
     console.log();
   }
 }

@@ -7,6 +7,8 @@ export interface Violation {
   message: string;
   selector: string;
   snippet: string;
+  /** 1-based source line of the offending element, when known. */
+  line?: number;
 }
 
 export interface Rule {

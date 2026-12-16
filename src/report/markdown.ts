@@ -1,4 +1,5 @@
 import type { ScanResult, Violation } from "../types.js";
+import { rules } from "../scanner/rules.js";
 
 const violationKey = (v: Violation): string => `${v.ruleId}\u0000${v.selector}`;
 
@@ -44,7 +45,11 @@ export function buildMarkdownReport(before: ScanResult, after: ScanResult, diffT
 
 - Before: ${before.violations.length} violation(s)
 - After: ${after.violations.length} violation(s)
-- Status: ${after.violations.length === 0 ? "✅ All flagged violations fixed" : "⚠️ Some violations remain"}${introducedWarning}
+- Status: ${after.violations.length === 0 ? "✅ All violations detected by AccessFix's checks were fixed" : "⚠️ Some violations remain"}${introducedWarning}
+
+## Scope
+
+This report covers ${rules.length} automated rules. Automated checks cover only part of WCAG 2.2, so a passing result is not full WCAG conformance. A manual review (keyboard, screen reader, content) is still needed before claiming conformance.
 
 ${violationSection("Before", before)}
 

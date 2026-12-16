@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildMarkdownReport } from "./markdown.js";
+import { buildMarkdownReport, introducedViolations } from "./markdown.js";
 import type { ScanResult } from "../types.js";
 
 const sampleViolation = {
@@ -29,6 +29,41 @@ test("buildMarkdownReport reports success when all violations are fixed", () => 
 
   assert.ok(report.includes("After: 0 violation(s)"));
   assert.ok(report.includes("All flagged violations fixed"));
+  assert.ok(report.includes("No new violations were introduced by the fix."));
+  assert.ok(!report.includes("Warning: the fix introduced"));
+});
+
+const headingViolation = {
+  ruleId: "heading-order",
+  wcagRef: "WCAG 2.2 SC 1.3.1 (Info and Relationships)",
+  severity: "warning" as const,
+  message: "Heading level skipped from h1 to h3.",
+  selector: "h3",
+  snippet: "<h3>",
+};
+
+test("introducedViolations returns only after-violations whose ruleId+selector is new", () => {
+  const sameRuleOtherSelector = { ...sampleViolation, selector: "img:nth-of-type(2)" };
+  const before: ScanResult = { file: "index.html", violations: [sampleViolation] };
+  const after: ScanResult = {
+    file: "index.html",
+    violations: [sampleViolation, headingViolation, sameRuleOtherSelector],
+  };
+
+  assert.deepEqual(introducedViolations(before, after), [headingViolation, sameRuleOtherSelector]);
+  assert.deepEqual(introducedViolations(before, { file: "index.html", violations: [] }), []);
+});
+
+test("buildMarkdownReport lists violations introduced by the fix and warns in the summary", () => {
+  const before: ScanResult = { file: "index.html", violations: [sampleViolation] };
+  const after: ScanResult = { file: "index.html", violations: [headingViolation] };
+  const report = buildMarkdownReport(before, after, "");
+
+  assert.ok(report.includes("Warning: the fix introduced 1 new violation(s)"));
+  const section = report.indexOf("### Introduced by fix");
+  assert.ok(section > report.indexOf("### After"));
+  assert.ok(report.indexOf("**heading-order**", section) > section);
+  assert.ok(report.includes("1 violation(s) not present before the fix"));
 });
 
 test("buildMarkdownReport includes the line when a violation has one", () => {

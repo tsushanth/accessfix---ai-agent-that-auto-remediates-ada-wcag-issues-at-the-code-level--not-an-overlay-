@@ -4,7 +4,7 @@ import { basename, extname, join } from "node:path";
 import { scanFile, scanHtml } from "./scanner/scan.js";
 import { fixHtml } from "./fixer/agent.js";
 import { buildUnifiedDiff } from "./report/diff.js";
-import { buildMarkdownReport } from "./report/markdown.js";
+import { buildMarkdownReport, introducedViolations } from "./report/markdown.js";
 import { countBlocking, isSeverity, type Severity } from "./scanner/severity.js";
 import type { ScanResult } from "./types.js";
 
@@ -62,6 +62,18 @@ async function runFix(filePath: string): Promise<void> {
   console.log(
     `\n${before.violations.length} -> ${after.violations.length} violations after fix.`,
   );
+
+  const introduced = introducedViolations(before, after);
+  if (introduced.length > 0) {
+    console.log(
+      `Warning: the fix introduced ${introduced.length} new violation(s): ` +
+        introduced.map((v) => `${v.ruleId} at ${v.selector}`).join(", "),
+    );
+  }
+  // Introduced violations are a subset of `after`, so this covers both cases. Files are still written for review.
+  if (after.violations.length > 0) {
+    process.exitCode = 1;
+  }
 }
 
 async function runCheck(filePath: string, failOn: Severity): Promise<void> {

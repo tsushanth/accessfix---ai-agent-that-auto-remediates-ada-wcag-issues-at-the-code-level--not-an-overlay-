@@ -101,3 +101,19 @@ test("low-contrast-text passes black on white", () => {
   );
   assert.ok(!ids.includes("low-contrast-text"));
 });
+
+test("violations report the source line of the offending element", () => {
+  const filler = Array.from({ length: 7 }, () => "<p>filler</p>");
+  const html = [`<!doctype html>`, `<html>`, `<head></head>`, `<body>`, ...filler, `<img src="a.jpg">`, `</body>`, `</html>`].join("\n");
+  const violations = scanHtml("test.html", html).violations;
+  assert.equal(violations.find((v) => v.ruleId === "missing-alt-text")?.line, 12);
+  assert.equal(violations.find((v) => v.ruleId === "document-lang")?.line, 2);
+  assert.equal(violations.find((v) => v.ruleId === "document-title")?.line, 3);
+});
+
+test("violations on implied elements have no line", () => {
+  const violations = scanHtml("test.html", `<p>hi</p>`).violations;
+  const lang = violations.find((v) => v.ruleId === "document-lang");
+  assert.ok(lang);
+  assert.ok(!("line" in lang));
+});

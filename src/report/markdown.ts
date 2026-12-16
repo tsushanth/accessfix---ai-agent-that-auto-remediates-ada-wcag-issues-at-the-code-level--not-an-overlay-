@@ -13,7 +13,7 @@ export function introducedViolations(before: ScanResult, after: ScanResult): Vio
 
 function violationRows(violations: Violation[]): string {
   return violations
-    .map((v, i) => `${i + 1}. **${v.ruleId}** — ${v.wcagRef}\n   - ${v.message}\n   - Selector: \`${v.selector}\``)
+    .map((v, i) => `${i + 1}. **${v.ruleId}** — ${v.wcagRef}\n   - ${v.message}\n   - Selector: \`${v.selector}\`${v.line !== undefined ? `\n   - Line: ${v.line}` : ""}`)
     .join("\n");
 }
 

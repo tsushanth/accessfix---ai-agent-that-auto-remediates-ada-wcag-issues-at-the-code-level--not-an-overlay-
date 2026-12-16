@@ -65,3 +65,20 @@ test("buildMarkdownReport lists violations introduced by the fix and warns in th
   assert.ok(report.indexOf("**heading-order**", section) > section);
   assert.ok(report.includes("1 violation(s) not present before the fix"));
 });
+
+test("buildMarkdownReport includes the line when a violation has one", () => {
+  const before: ScanResult = { file: "index.html", violations: [{ ...sampleViolation, line: 12 }] };
+  const after: ScanResult = { file: "index.html", violations: [{ ...sampleViolation, line: 14 }] };
+  const report = buildMarkdownReport(before, after, "");
+
+  assert.ok(report.includes("   - Selector: `img`\n   - Line: 12"));
+  assert.ok(report.includes("   - Line: 14"));
+  assert.ok(report.indexOf("Line: 12") < report.indexOf("Line: 14"));
+});
+
+test("buildMarkdownReport omits the line when it is unknown", () => {
+  const before: ScanResult = { file: "index.html", violations: [sampleViolation] };
+  const report = buildMarkdownReport(before, before, "");
+
+  assert.ok(!report.includes("Line:"));
+});
